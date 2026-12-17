@@ -21,7 +21,16 @@ from tokenizers import Tokenizer
 ROOT = Path(__file__).resolve().parent
 WEIGHTS = ROOT if (ROOT / "model.safetensors").exists() else ROOT / "weights"
 OUT_DIR = ROOT / "generations"
-VOICES = ("caramel-2-female", "caramel-2-male")
+BUILTIN_VOICES = ("caramel-2-female", "caramel-2-male")
+
+
+def list_voices(weights_dir: Path = WEIGHTS) -> Tuple[str, ...]:
+    """Built-in voices, then any extra voice saved as weights/voice-<name>.safetensors."""
+    extra = sorted(p.stem[len("voice-"):] for p in weights_dir.glob("voice-*.safetensors"))
+    return BUILTIN_VOICES + tuple(n for n in extra if n not in BUILTIN_VOICES)
+
+
+VOICES = list_voices()
 STYLES = {
     "normal": "",
     "thinking": "thoughtful and warm, speaking clearly with little pauses",
@@ -661,7 +670,9 @@ class CaramelEngine:
         self.max_length = int(self.cfg["max_length"])
 
         self.tokenizer = CaramelTokenizer(weights_dir / "tokenizer.json")
-        raw_voices = mx.load(str(weights_dir / "voices.safetensors"))
+        raw_voices = dict(mx.load(str(weights_dir / "voices.safetensors")))
+        for extra in sorted(weights_dir.glob("voice-*.safetensors")):
+            raw_voices.update(mx.load(str(extra)))
         self.voices: Dict[str, Dict[str, object]] = {
             v: {
                 "bk": raw_voices[f"{v}.bk"].astype(mx.bfloat16),
@@ -670,7 +681,7 @@ class CaramelEngine:
                 "rv": raw_voices[f"{v}.rv"].astype(mx.bfloat16),
                 "vec": np.array(raw_voices[f"{v}.vec"], dtype=np.float32),
             }
-            for v in VOICES
+            for v in list_voices(weights_dir)
             if f"{v}.bk" in raw_voices
         }
         self.model = CaramelAcousticModel(self.cfg)
@@ -937,7 +948,7 @@ class CaramelEngine:
 def main():
     parser = argparse.ArgumentParser(description="Caramel-2 speech synthesis on Apple Silicon (MLX).")
     parser.add_argument("text", help="Text to speak (supports natural punctuation, um/uh, and <p:200>/<p:500>/<p:900>).")
-    parser.add_argument("-v", "--voice", choices=VOICES, default="caramel-2-female", help="Voice (default: caramel-2-female).")
+    parser.add_argument("-v", "--voice", choices=VOICES, default="caramel-2-female", help="Voice (default: caramel-2-female). Extra voices load from weights/voice-<name>.safetensors.")
     parser.add_argument("--tone", choices=tuple(STYLES), default="normal", help="Delivery tone (default: normal).")
     parser.add_argument("--schedule", choices=tuple(SCHEDULES), default="cosine125_180", help="Guidance schedule.")
     parser.add_argument("-o", "--output", type=Path, help="Output file name, saved inside generations/ (or a full path).")

@@ -219,8 +219,7 @@ HTML = r"""<!doctype html>
   <form id="form">
     <div class="row">
       <span>Voice:</span>
-      <label><input type="radio" name="voice" value="caramel-2-female" checked> caramel-2-female</label>
-      <label><input type="radio" name="voice" value="caramel-2-male"> caramel-2-male</label>
+__VOICE_OPTIONS__
       <span class="sep">|</span>
       <label>Tone
         <select id="style" name="style">
@@ -405,6 +404,10 @@ loadList();
 </html>
 """
 
+PAGE = HTML.replace("__VOICE_OPTIONS__", "\n".join(
+    f'      <label><input type="radio" name="voice" value="{v}"{" checked" if i == 0 else ""}> {v}</label>'
+    for i, v in enumerate(VOICES)))
+
 
 def _list_generations():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -433,7 +436,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/":
-            self._send(200, "text/html; charset=utf-8", HTML.encode("utf-8"))
+            self._send(200, "text/html; charset=utf-8", PAGE.encode("utf-8"))
         elif self.path == "/api/list":
             self._send(200, "application/json", json.dumps({"items": _list_generations()}).encode("utf-8"))
         elif self.path.startswith("/generations/"):
