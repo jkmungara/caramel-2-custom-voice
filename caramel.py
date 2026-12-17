@@ -364,6 +364,12 @@ class CaramelVocoder:
 
     def decode(self, latents: mx.array, state: Optional[dict] = None) -> np.ndarray:
         """Decode a full utterance or carry convolution history between live chunks."""
+        x = self.decode_lazy(latents, state)
+        mx.eval(x, state or {})
+        return np.array(x[0, :, 0], dtype=np.float32)
+
+    def decode_lazy(self, latents: mx.array, state: Optional[dict] = None) -> mx.array:
+        """Build the decode graph; with `state`, nothing is evaluated so the caller can schedule it."""
         def causal(key, x, w, b, pad, groups=1, dil=1):
             if state is not None:
                 # The next chunk needs exactly the inputs covered by left padding.
@@ -396,9 +402,40 @@ class CaramelVocoder:
                 x = x + _cconv(_snake(y, a2), w3, b3, pad=0)
             if state is None:
                 mx.eval(x)
-        x = mx.tanh(causal("out", _snake(x, self.out_a), self.out_w, self.out_b, 6))
-        mx.eval(x, state or {})
-        return np.array(x[0, :, 0], dtype=np.float32)
+        return mx.tanh(causal("out", _snake(x, self.out_a), self.out_w, self.out_b, 6))
+
+
+class _ChunkedDecoder:
+    """Vocode one take in chunks while the acoustic model is still generating.
+
+    The chunks carry convolution state, the same way `CaramelEngine.stream` does, so the
+    result matches a one-shot decode up to float rounding. Each chunk is evaluated
+    asynchronously, so it is queued between generation steps instead of after the last one.
+    """
+
+    def __init__(self, vocoder: "CaramelVocoder", chunk: int):
+        self.vocoder, self.chunk = vocoder, chunk
+        self.state: dict = {}
+        self.pending: List[mx.array] = []
+        self.out: List[mx.array] = []
+
+    def push(self, patch: mx.array) -> None:
+        self.pending.append(patch)
+        if len(self.pending) >= self.chunk:
+            self._flush()
+
+    def _flush(self) -> None:
+        if not self.pending:
+            return
+        y = self.vocoder.decode_lazy(mx.concatenate(self.pending, axis=1), self.state)
+        mx.async_eval(y, *self.state.values())
+        self.out.append(y)
+        self.pending = []
+
+    def finish(self) -> np.ndarray:
+        self._flush()
+        mx.eval(*self.out)
+        return np.concatenate([np.array(y[0, :, 0], dtype=np.float32) for y in self.out])
 
 
 # ---------------------------------------------------------------------------
@@ -592,6 +629,8 @@ class CaramelEngine:
         self._flow_steps: Dict[int, object] = {}
         self._ar_steps: Dict[Tuple[int, int], object] = {}
         self._sched_cache: Dict[Tuple[int, str], Tuple[mx.array, mx.array, mx.array, int]] = {}
+        # Patches per vocoder chunk while generating to a file; 0 decodes once at the end.
+        self.vocoder_chunk = 2
 
     def _get_schedule(self, n_steps: int, schedule: str = "cosine125_180"):
         key = (n_steps, schedule)
@@ -718,11 +757,18 @@ class CaramelEngine:
                 break
 
     def _patches_batch(self, text: str, voice: str, seed: int, steps: int, style: str,
-                       schedule: str, batch_size: int) -> list:
-        """Generate `batch_size` seeds in parallel using one shared prefix prefill."""
+                       schedule: str, batch_size: int, on_patch=None) -> list:
+        """Generate `batch_size` seeds in parallel using one shared prefix prefill.
+
+        `on_patch(k, patch)` is called for every patch kept for take `k`, as soon as it exists.
+        """
         b = max(1, min(4, int(batch_size)))
         if b == 1:
-            seq = list(self._patches(text, voice, seed, steps, style, schedule))
+            seq = []
+            for p in self._patches(text, voice, seed, steps, style, schedule):
+                seq.append(p)
+                if on_patch is not None:
+                    on_patch(0, p)
             return [(mx.concatenate(seq, axis=1), True)]
 
         lm_h, res_h, prefix_cond, caches, prefix_len, cap, cache_len = self._prepare_prefix(
@@ -770,6 +816,8 @@ class CaramelEngine:
             for k in range(b):
                 if not done[k]:
                     seqs[k].append(pred[k:k + 1])
+                    if on_patch is not None:
+                        on_patch(k, seqs[k][-1])
                     if i > 2 and int(stops[k]) == 1:
                         done[k] = True
                         finish_lens.append(i + 1)
@@ -801,10 +849,17 @@ class CaramelEngine:
         if steps < 2:
             raise ValueError("steps must be at least 2.")
         t0 = time.perf_counter()
-        raw_cands = self._patches_batch(text, voice, seed, steps, style, schedule, best_of)
+        if self.vocoder_chunk > 0:
+            decs = [_ChunkedDecoder(self.vocoder, self.vocoder_chunk)
+                    for _ in range(max(1, min(4, int(best_of))))]
+            raw_cands = self._patches_batch(text, voice, seed, steps, style, schedule, best_of,
+                                            on_patch=lambda k, p: decs[k].push(p))
+            wavs = [d.finish() for d in decs[:len(raw_cands)]]
+        else:
+            raw_cands = self._patches_batch(text, voice, seed, steps, style, schedule, best_of)
+            wavs = [self.vocoder.decode(p) for p, _ in raw_cands]
         decoded = []
-        for patches_mx, stopped in raw_cands:
-            wav = self.vocoder.decode(patches_mx)
+        for (patches_mx, stopped), wav in zip(raw_cands, wavs):
             decoded.append((np.array(patches_mx.astype(mx.float32), dtype=np.float32), wav, stopped))
         best_idx = _score_candidates(decoded, self.voices[voice]["vec"], SAMPLE_RATE)
         wav = _master_audio(decoded[best_idx][1], SAMPLE_RATE)
