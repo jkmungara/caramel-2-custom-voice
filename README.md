@@ -8,7 +8,7 @@ A fork of [Caramel-2](https://github.com/naklecha/caramel-2) by [Cloudy](https:/
 - **Faster generation, same output.** 7 to 10% faster with `--best-of 1` and 14 to 18% faster with the default four takes, measured on an M5 Pro. Seeded output of the acoustic model is unchanged. Details in [docs/performance.md](docs/performance.md).
 - **Lower peak memory**, about 5.4 GB down to about 3 GB for the clips we tested.
 
-The full list is in [CHANGELOG.md](CHANGELOG.md).
+The full list is in [CHANGELOG.md](CHANGELOG.md). How to use everything is in [GUIDE.md](GUIDE.md), and everything we measured and learned is in [docs/FINDINGS.md](docs/FINDINGS.md).
 
 ## custom voices
 

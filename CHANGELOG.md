@@ -3,6 +3,30 @@
 All notable changes to Caramel-2 + Custom Voice. Versions follow the upstream model; this
 fork's own changes are listed under the fork release.
 
+## 2.0.0+custom-voice.2 (2026-12-17)
+
+### Added
+
+- `GUIDE.md`: setup, command line, Python, web page, tones, paragraphs, custom voices,
+  voice management, benchmarks, how the project was built, layout and troubleshooting.
+- `docs/FINDINGS.md`: everything measured and learned: architecture (distilled from
+  VoxCPM2, vocoder identical to the VoxCPM2 VAE decoder), where the time goes, kept and
+  rejected speed ideas, upstream PRs #5 and #6 compared, voice quality and the rasp sweep,
+  model size, how voices work, gotchas and next ideas.
+- `tools/paragraph.py`: speak a paragraph sentence by sentence and join the takes; several
+  voices and tones in one run; WAV or MP3 output.
+- `tools/voice/manage_voices.py`: `list`, `rename`, `remove` custom voices (rename rewrites
+  the tensor names inside the file too).
+- `tools/bench/latency.py`: latency, memory and output-equivalence benchmark with saved
+  references.
+- `tools/bench/ab.py`: interleaved A/B timing of two checkouts in fresh processes.
+- `tools/bench/voice_metrics.py`: clarity, vocal fry, high-band noise and breathiness
+  proxies for audio files.
+
+### Changed
+
+- `.gitignore`: benchmark output folders under `tools/bench/`.
+
 ## 2.0.0+custom-voice.1 (2026-12-17)
 
 Based on upstream Caramel-2 at commit `f44268e`.

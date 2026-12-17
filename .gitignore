@@ -9,3 +9,6 @@ weights/
 # voice tool: VoxCPM2 audio encoder weights (download separately)
 tools/voice/*.pth
 tools/voice/*.npy
+tools/bench/refs/
+tools/bench/results/
+tools/bench/tmp/
