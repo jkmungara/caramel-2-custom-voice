@@ -10,3 +10,7 @@ this NOTICE file and credit Cloudy (https://cloudy.so) as required by Section 4(
 of the Apache License, Version 2.0.
 
 Distilled from VoxCPM2 by OpenBMB (Apache License 2.0).
+
+This fork, Caramel-2 + Custom Voice, adds custom voice support and performance changes.
+tools/voice/audio_vae_v2.py is from VoxCPM by OpenBMB (https://github.com/OpenBMB/VoxCPM),
+licensed under the Apache License, Version 2.0, included unmodified.

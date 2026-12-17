@@ -1,3 +1,51 @@
+# Caramel-2 + Custom Voice
+
+A fork of [Caramel-2](https://github.com/naklecha/caramel-2) by [Cloudy](https://cloudy.so) that adds **custom voices** made from a short recording, and makes generation **faster**. Everything below the fork notes is the original README, still accurate for this fork.
+
+## what this fork adds
+
+- **Custom voices.** Turn a clean 5 to 10 second recording into a new voice with two commands, then use it with `--voice <name>`, from Python, or on the web page. See [custom voices](#custom-voices).
+- **Faster generation, same output.** 7 to 10% faster with `--best-of 1` and 14 to 18% faster with the default four takes, measured on an M5 Pro. Seeded output of the acoustic model is unchanged. Details in [docs/performance.md](docs/performance.md).
+- **Lower peak memory**, about 5.4 GB down to about 3 GB for the clips we tested.
+
+The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+## custom voices
+
+Only make a voice from someone who has agreed to it. Voice files are personal data, so `weights/` is not committed.
+
+A Caramel-2 voice is a short reference recording, already run through the model and saved as `weights/voice-<name>.safetensors`. Caramel-2's vocoder is the decoder of the VoxCPM2 audio VAE (identical weights), so the VoxCPM2 encoder turns a recording into latents Caramel-2 understands.
+
+One-time setup for the voice tool, which needs PyTorch (Caramel-2 itself does not):
+
+```bash
+uv venv --python 3.12 tools/voice/.venv
+uv pip install --python tools/voice/.venv/bin/python -r tools/voice/requirements.txt
+curl -L -o tools/voice/audiovae.pth https://huggingface.co/openbmb/VoxCPM2/resolve/main/audiovae.pth
+```
+
+Make a voice:
+
+```bash
+# 1. recording -> latents (loudness is normalized to -20 LUFS, silence at the ends trimmed)
+tools/voice/.venv/bin/python tools/voice/encode_reference.py speaker.mp3 speaker.npy
+
+# 2. latents -> weights/voice-speaker.safetensors
+.venv/bin/python tools/voice/build_voice.py speaker speaker.npy
+
+# 3. use it
+.venv/bin/python caramel.py --voice speaker "Hi, this is my new voice."
+```
+
+Tips:
+
+- 5 to 10 seconds of one person speaking, no music or other voices. Longer works but each line costs a little more.
+- Quiet recordings are fine, the tool raises them to -20 LUFS. Use `--max-seconds 10` to cut a long one.
+- `build_voice.py` prints how similar the new voice is to the installed ones. Below about 0.6 means clearly different.
+- Listen to a few lines. If it sounds off, try a cleaner or longer recording.
+
+---
+
 # Caramel-2, a voice model that runs on your MacBook
 
 ![Caramel-2](cover.png)
@@ -90,7 +138,7 @@ That saves a WAV file in `generations/`. Here's the male voice, and a tone:
 
 | | what to write |
 | --- | --- |
-| voice | `--voice caramel-2-female` (default) or `--voice caramel-2-male` |
+| voice | `--voice caramel-2-female` (default), `--voice caramel-2-male`, or any [custom voice](#custom-voices) |
 | tone | `--tone normal`, `thinking`, `happy`, `excited`, `serious` or `shout` |
 | hesitations | just type them, like `um,` or `I... I think so` |
 | pauses | `<p:200>`, `<p:500>` or `<p:900>` in the text, for a short, medium or long pause |
