@@ -5,7 +5,10 @@ A fork of [Caramel-2](https://github.com/naklecha/caramel-2) by [Cloudy](https:/
 ## hear the voices
 
 Five voice previews: the original `caramel-2-female` and four custom voices made with this fork.
-Open or download a WAV sample below to hear each voice. The names also work with `--voice`.
+
+**[▶ Listen to all five voices](https://jkmungara.github.io/caramel-2-custom-voice/)** — opens a page with audio players.
+
+The WAV files below are also available to download. The names also work with `--voice`.
 
 | Voice | Source | Sample |
 | --- | --- | --- |

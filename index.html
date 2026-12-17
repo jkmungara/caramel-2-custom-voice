@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Listen to Caramel-2's original voice and four custom voices, generated locally on Apple Silicon.">
+  <title>Caramel-2 + Custom Voice — Listen</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #34251d; background: #faf6ef; }
+    body { max-width: 760px; margin: auto; padding: 48px 20px; }
+    h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -.045em; line-height: 1.1; margin: 16px 0; }
+    p { line-height: 1.7; color: #67564a; }
+    a { color: #8c451e; text-underline-offset: 3px; }
+    .eyebrow { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+    .voices { display: grid; gap: 16px; margin: 32px 0; }
+    article { padding: 22px; background: #fffdf9; border: 1px solid #e7dace; border-radius: 16px; }
+    h2 { font-size: 1.2rem; margin: 0 0 6px; overflow-wrap: anywhere; }
+    article p { margin: 0 0 16px; font-size: .9rem; }
+    audio { display: block; width: 100%; }
+    .download { display: inline-block; margin-top: 12px; font-size: .85rem; }
+    footer { border-top: 1px solid #e7dace; margin-top: 32px; padding-top: 16px; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Made on a Mac · Caramel-2</p>
+    <h1>One model.<br>Five voices to hear.</h1>
+    <p>Listen to the original Caramel-2 female voice and four custom voices created with this fork. Press play on any preview.</p>
+    <a href="https://github.com/jkmungara/caramel-2-custom-voice">Get the code &amp; make your own →</a>
+  </header>
+  <main class="voices" aria-label="Voice previews">
+    <article>
+      <h2>caramel-2-female</h2><p>Original Caramel-2 voice</p>
+      <audio controls preload="none" aria-label="caramel-2-female preview" src="samples/caramel-2-female.wav">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/caramel-2-female.wav" download>Download WAV</a>
+    </article>
+    <article>
+      <h2>Sky</h2><p>Custom voice</p>
+      <audio controls preload="none" aria-label="Sky preview" src="samples/Sky.wav">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/Sky.wav" download>Download WAV</a>
+    </article>
+    <article>
+      <h2>Hope</h2><p>Custom voice</p>
+      <audio controls preload="none" aria-label="Hope preview" src="samples/Hope.wav">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/Hope.wav" download>Download WAV</a>
+    </article>
+    <article>
+      <h2>b0tnt9</h2><p>Custom voice</p>
+      <audio controls preload="none" aria-label="b0tnt9 preview" src="samples/b0tnt9.wav">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/b0tnt9.wav" download>Download WAV</a>
+    </article>
+    <article>
+      <h2>siren</h2><p>Custom voice</p>
+      <audio controls preload="none" aria-label="siren preview" src="samples/siren.wav">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/siren.wav" download>Download WAV</a>
+    </article>
+  </main>
+  <footer>
+    <p>Pre-recorded previews. To generate your own text, follow the <a href="https://github.com/jkmungara/caramel-2-custom-voice/blob/main/GUIDE.md">setup guide</a>.</p>
+    <p>Based on <a href="https://github.com/naklecha/caramel-2">Caramel-2</a> by <a href="https://cloudy.so">Cloudy</a>.</p>
+  </footer>
+  <script>
+    document.querySelectorAll('audio').forEach(player => {
+      player.addEventListener('play', () => {
+        document.querySelectorAll('audio').forEach(other => {
+          if (other !== player) other.pause();
+        });
+      });
+    });
+  </script>
+</body>
+</html>
