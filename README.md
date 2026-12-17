@@ -10,13 +10,24 @@ Five voice previews: the original `caramel-2-female` and four custom voices made
 
 The WAV files below are also available to download. The names also work with `--voice`.
 
+### Included with the original model
+
+Start with the original voice as a baseline.
+
 | Voice | Source | Sample |
 | --- | --- | --- |
-| `Hope` | Custom | [Hope.wav](samples/Hope.wav) |
-| `Jessica` | Custom | [Jessica.wav](samples/Jessica.wav) |
-| `Siren` | Custom | [Siren.wav](samples/Siren.wav) |
-| `caramel-2-female` | Original Caramel-2 | [caramel-2-female.wav](samples/caramel-2-female.wav) |
-| `Sky` | Custom | [Sky.wav](samples/Sky.wav) |
+| Caramel-2-female (`caramel-2-female`) | Included with Caramel-2 | [caramel-2-female.wav](samples/caramel-2-female.wav) |
+
+### Hear what our custom voices add
+
+Four voices created with this fork, using the same base model. Listen and pick your favorite.
+
+| Voice | Source | Sample |
+| --- | --- | --- |
+| `Hope` | Added by this fork | [Hope.wav](samples/Hope.wav) |
+| `Jessica` | Added by this fork | [Jessica.wav](samples/Jessica.wav) |
+| `Siren` | Added by this fork | [Siren.wav](samples/Siren.wav) |
+| `Sky` | Added by this fork | [Sky.wav](samples/Sky.wav) |
 
 To generate your own text after [setup](GUIDE.md#1-setup):
 
