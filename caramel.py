@@ -74,10 +74,61 @@ def _rotate_half(x: mx.array) -> mx.array:
     return mx.concatenate([-x[..., half:], x[..., :half]], axis=-1)
 
 
-def _apply_rope(q: mx.array, k: mx.array, cos: mx.array, sin: mx.array) -> Tuple[mx.array, mx.array]:
+def _apply_rope_ref(q: mx.array, k: mx.array, cos: mx.array, sin: mx.array) -> Tuple[mx.array, mx.array]:
     dtype = q.dtype
     qf, kf = q.astype(mx.float32), k.astype(mx.float32)
     return ((qf * cos) + (_rotate_half(qf) * sin)).astype(dtype), ((kf * cos) + (_rotate_half(kf) * sin)).astype(dtype)
+
+
+# One Metal kernel per tensor for the rotation above. It reads the same cos/sin table and does
+# the same float32 multiply-add in the same order, so its output is bitwise equal to
+# _apply_rope_ref, but it replaces the casts, slices, negate, concatenate and elementwise
+# kernels with one launch. It reads strided input directly, so the transposed q/k views
+# are not copied first.
+_ROPE_SOURCE = """
+    // One thread per rotation pair (d, d + D/2) of one (b, h, l) row.
+    uint i = thread_position_in_grid.x;
+    const int D = x_shape[3];
+    const int L = x_shape[2];
+    const int H = x_shape[1];
+    const int h = D / 2;
+    if (i >= (uint)(x_shape[0] * H * L * h)) return;
+    int d = i % h;
+    int row = i / h;
+    int l = row % L;
+    int hh = (row / L) % H;
+    int bb = row / (L * H);
+    int64_t src = (int64_t)bb * x_strides[0] + (int64_t)hh * x_strides[1] + (int64_t)l * x_strides[2];
+    int r = (cs_shape[0] == 1) ? 0 : l;
+    float x1 = static_cast<float>(x[src + d * x_strides[3]]);
+    float x2 = static_cast<float>(x[src + (d + h) * x_strides[3]]);
+    int c1 = r * cs_strides[0] + d * cs_strides[1], c2 = r * cs_strides[0] + (d + h) * cs_strides[1];
+    int s1 = r * sn_strides[0] + d * sn_strides[1], s2 = r * sn_strides[0] + (d + h) * sn_strides[1];
+    float a1 = x1 * cs[c1];
+    float b1 = -x2 * sn[s1];
+    float a2 = x2 * cs[c2];
+    float b2 = x1 * sn[s2];
+    uint o = (uint)row * D;
+    out[o + d] = static_cast<T>(a1 + b1);
+    out[o + d + h] = static_cast<T>(a2 + b2);
+"""
+_rope_kernel = None
+
+
+def _apply_rope(q: mx.array, k: mx.array, cos: mx.array, sin: mx.array) -> Tuple[mx.array, mx.array]:
+    global _rope_kernel
+    if not mx.metal.is_available():
+        return _apply_rope_ref(q, k, cos, sin)
+    if _rope_kernel is None:
+        _rope_kernel = mx.fast.metal_kernel(name="caramel_rope", input_names=["x", "cs", "sn"],
+                                            output_names=["out"], source=_ROPE_SOURCE,
+                                            ensure_row_contiguous=False)
+    cos, sin = cos.reshape(-1, cos.shape[-1]), sin.reshape(-1, sin.shape[-1])
+
+    def rot(x):
+        return _rope_kernel(inputs=[x, cos, sin], template=[("T", x.dtype)], grid=(x.size // 2, 1, 1),
+                            threadgroup=(256, 1, 1), output_shapes=[x.shape], output_dtypes=[x.dtype])[0]
+    return rot(q), rot(k)
 
 
 class RotaryTable:
