@@ -3,8 +3,10 @@ __pycache__/
 *.pyc
 .DS_Store
 generations/
-weights/
-*.safetensors
+
+# Download upstream assets from Hugging Face; commit custom voice files only.
+weights/*
+!weights/voice-*.safetensors
 
 # voice tool: VoxCPM2 audio encoder weights (download separately)
 tools/voice/*.pth

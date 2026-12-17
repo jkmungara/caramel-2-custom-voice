@@ -26,8 +26,23 @@ Needs a Mac with Apple Silicon, about 5 GB of disk, and `uv` and `ffmpeg`
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
+```
+
+Download the unchanged original model from [naklecha/caramel-2 on Hugging Face](https://huggingface.co/naklecha/caramel-2)
+(about 2.4 GB):
+
+```bash
 .venv/bin/hf download naklecha/caramel-2 config.json tokenizer.json model.safetensors vocoder.safetensors voices.safetensors --local-dir weights
 ```
+
+Run this once after cloning, before generating audio or building a voice. It downloads
+the model, vocoder, built-in voices, configuration and tokenizer into `weights/` without
+replacing custom `voice-<name>.safetensors` files. Generation works offline afterward.
+The application reads these local files; it does not download them automatically.
+
+The original assets and download cache are git-ignored and are not pushed to GitHub.
+Custom voices (`weights/voice-*.safetensors`) are allowed in Git, so they can be shared
+with this fork without uploading another copy of the original model.
 
 Only for making custom voices (needs PyTorch, which Caramel-2 itself does not):
 
@@ -156,8 +171,9 @@ problem; otherwise try a longer or cleaner recording.
 ```
 
 Voice files are `weights/voice-<name>.safetensors`. Names use letters, digits, `-` and `_`.
-Built-in voices cannot be renamed or removed. `weights/` is git-ignored, so voices stay on
-your machine.
+Built-in voices cannot be renamed or removed. Custom `weights/voice-*.safetensors` files
+can be committed to Git; original model assets remain ignored. Only share voices whose
+source permissions allow redistribution.
 
 ## 7. Benchmarks and quality checks
 
@@ -217,7 +233,7 @@ tools/bench/                latency.py, ab.py, voice_metrics.py
 docs/FINDINGS.md            everything measured and learned
 docs/performance.md         speed changes kept and rejected
 CHANGELOG.md                what changed in this fork
-weights/                    model and voice files (git-ignored)
+weights/                    downloaded model assets (ignored), custom voice files (committable)
 generations/                output audio (git-ignored)
 ```
 

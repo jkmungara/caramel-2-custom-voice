@@ -2,6 +2,25 @@
 
 A fork of [Caramel-2](https://github.com/naklecha/caramel-2) by [Cloudy](https://cloudy.so) that adds **custom voices** made from a short recording, and makes generation **faster**. Everything below the fork notes is the original README, still accurate for this fork.
 
+## hear the voices
+
+Five voice previews: the original `caramel-2-female` and four custom voices made with this fork.
+Open or download a WAV sample below to hear each voice. The names also work with `--voice`.
+
+| Voice | Source | Sample |
+| --- | --- | --- |
+| `caramel-2-female` | Original Caramel-2 | [caramel-2-female.wav](samples/caramel-2-female.wav) |
+| `Sky` | Custom | [Sky.wav](samples/Sky.wav) |
+| `Hope` | Custom | [Hope.wav](samples/Hope.wav) |
+| `b0tnt9` | Custom | [b0tnt9.wav](samples/b0tnt9.wav) |
+| `siren` | Custom | [siren.wav](samples/siren.wav) |
+
+To generate your own text after [setup](GUIDE.md#1-setup):
+
+```bash
+.venv/bin/python caramel.py --voice Sky "Hey, how is your day going?"
+```
+
 ## what this fork adds
 
 - **Custom voices.** Turn a clean 5 to 10 second recording into a new voice with two commands, then use it with `--voice <name>`, from Python, or on the web page. See [custom voices](#custom-voices).
@@ -12,7 +31,7 @@ The full list is in [CHANGELOG.md](CHANGELOG.md). How to use everything is in [G
 
 ## custom voices
 
-Only make a voice from someone who has agreed to it. Voice files are personal data, so `weights/` is not committed.
+Only make a voice from someone who has agreed to it. Voice files are personal data. Custom `weights/voice-*.safetensors` files can be committed to this repository when source permissions allow redistribution. Original model assets are git-ignored; download them from Hugging Face as described in [setup](GUIDE.md#1-setup).
 
 A Caramel-2 voice is a short reference recording, already run through the model and saved as `weights/voice-<name>.safetensors`. Caramel-2's vocoder is the decoder of the VoxCPM2 audio VAE (identical weights), so the VoxCPM2 encoder turns a recording into latents Caramel-2 understands.
 
