@@ -6,19 +6,40 @@
   <meta name="description" content="Listen to Caramel-2's original voice and four custom voices, generated locally on Apple Silicon.">
   <title>Caramel-2 + Custom Voice — Listen</title>
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #34251d; background: #faf6ef; }
     body { max-width: 760px; margin: auto; padding: 48px 20px; }
     h1 { font-size: clamp(2rem, 6vw, 3.4rem); letter-spacing: -.045em; line-height: 1.1; margin: 16px 0; }
     p { line-height: 1.7; color: #67564a; }
     a { color: #8c451e; text-underline-offset: 3px; }
     .eyebrow { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
-    .voices { display: grid; gap: 16px; margin: 32px 0; }
+    .voices { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 32px 0; }
     article { padding: 22px; background: #fffdf9; border: 1px solid #e7dace; border-radius: 16px; }
     h2 { font-size: 1.2rem; margin: 0 0 6px; overflow-wrap: anywhere; }
     article p { margin: 0 0 16px; font-size: .9rem; }
-    audio { display: block; width: 100%; }
+    audio { display: block; width: 100%; min-width: 0; }
     label { display: block; margin: 0 0 6px; font-size: .9rem; font-weight: 600; }
-    select { width: 100%; padding: 10px; margin-bottom: 16px; border: 1px solid #d7c4b2; border-radius: 8px; background: #fffdf9; color: #34251d; font: inherit; }
+    select {
+      display: block;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      min-height: 46px;
+      margin: 0 0 16px;
+      padding: 10px 44px 10px 14px;
+      border: 1px solid #d7c4b2;
+      border-radius: 8px;
+      background-color: #fffdf9;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2367564a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      color: #34251d;
+      font: inherit;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+    }
+    select:focus-visible { outline: 2px solid #8c451e; outline-offset: 3px; }
     details { margin-top: 24px; padding: 16px; border: 1px solid #e7dace; border-radius: 12px; }
     summary { cursor: pointer; font-weight: 600; }
     .audio-status { margin: 10px 0 0; color: #94351f; }
