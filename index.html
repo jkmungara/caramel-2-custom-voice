@@ -17,6 +17,11 @@
     h2 { font-size: 1.2rem; margin: 0 0 6px; overflow-wrap: anywhere; }
     article p { margin: 0 0 16px; font-size: .9rem; }
     audio { display: block; width: 100%; }
+    label { display: block; margin: 0 0 6px; font-size: .9rem; font-weight: 600; }
+    select { width: 100%; padding: 10px; margin-bottom: 16px; border: 1px solid #d7c4b2; border-radius: 8px; background: #fffdf9; color: #34251d; font: inherit; }
+    details { margin-top: 24px; padding: 16px; border: 1px solid #e7dace; border-radius: 12px; }
+    summary { cursor: pointer; font-weight: 600; }
+    .audio-status { margin: 10px 0 0; color: #94351f; }
     .download { display: inline-block; margin-top: 12px; font-size: .85rem; }
     footer { border-top: 1px solid #e7dace; margin-top: 32px; padding-top: 16px; font-size: .9rem; }
   </style>
@@ -25,48 +30,81 @@
   <header>
     <p class="eyebrow">Made on a Mac · Caramel-2</p>
     <h1>The original voice.<br>Then, make it your own.</h1>
-    <p>Start with the voice included in Caramel-2, then hear Hope, Jessica, Siren and Sky — four custom voices added by this fork. Same base model, more voices to choose from.</p>
+    <p>Start with the voice included in Caramel-2, then hear Hope, Jessica, Siren and Sky — four custom voices added by this fork. Same base model, more voices to choose from. Choose an emotion for each voice to compare all six supported tones.</p>
     <a href="https://github.com/jkmungara/caramel-2-custom-voice">Get the code &amp; make your own →</a>
+    <details><summary>Read the text used in every preview</summary><p>So, um... last weekend I finally took that trip up to the lake I'd been talking about for months. The water was so still in the morning that it looked like glass, and honestly, I just sat there with my coffee for an hour. Later we rented a little boat, got completely lost, and somehow ended up at the best pie shop I've ever been to. I know it sounds silly, but it was exactly the kind of quiet I needed. I'm already planning to go back.</p></details>
   </header>
   <main class="voices" aria-label="Voice previews">
     <h2>Included with Caramel-2</h2>
     <article>
       <h2>Caramel-2-female</h2><p>Included with the original model · Baseline</p>
-      <audio controls preload="none" aria-label="caramel-2-female preview" src="samples/caramel-2-female.wav">Your browser does not support audio playback.</audio>
-      <a class="download" href="samples/caramel-2-female.wav" download>Download WAV</a>
+      <label for="emotion-caramel-2-female">Emotion</label>
+      <select id="emotion-caramel-2-female" data-voice="caramel-2-female" aria-label="Emotion for caramel-2-female"><option value="normal">Normal</option><option value="thinking">Thinking</option><option value="happy">Happy</option><option value="excited">Excited</option><option value="serious">Serious</option><option value="shout">Shout</option></select>
+      <audio controls preload="none" aria-label="caramel-2-female preview" src="samples/emotions/caramel-2-female/normal.mp3">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/emotions/caramel-2-female/normal.mp3" download>Download MP3</a>
+      <p class="audio-status" role="status" hidden></p>
     </article>
     <h2>Hear what our custom voices add</h2>
     <article>
       <h2>Hope</h2><p>Added by this fork · Custom voice</p>
-      <audio controls preload="none" aria-label="Hope preview" src="samples/Hope.wav">Your browser does not support audio playback.</audio>
-      <a class="download" href="samples/Hope.wav" download>Download WAV</a>
+      <label for="emotion-Hope">Emotion</label>
+      <select id="emotion-Hope" data-voice="Hope" aria-label="Emotion for Hope"><option value="normal">Normal</option><option value="thinking">Thinking</option><option value="happy">Happy</option><option value="excited">Excited</option><option value="serious">Serious</option><option value="shout">Shout</option></select>
+      <audio controls preload="none" aria-label="Hope preview" src="samples/emotions/Hope/normal.mp3">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/emotions/Hope/normal.mp3" download>Download MP3</a>
+      <p class="audio-status" role="status" hidden></p>
     </article>
     <article>
       <h2>Jessica</h2><p>Added by this fork · Custom voice</p>
-      <audio controls preload="none" aria-label="Jessica preview" src="samples/Jessica.wav">Your browser does not support audio playback.</audio>
-      <a class="download" href="samples/Jessica.wav" download>Download WAV</a>
+      <label for="emotion-Jessica">Emotion</label>
+      <select id="emotion-Jessica" data-voice="Jessica" aria-label="Emotion for Jessica"><option value="normal">Normal</option><option value="thinking">Thinking</option><option value="happy">Happy</option><option value="excited">Excited</option><option value="serious">Serious</option><option value="shout">Shout</option></select>
+      <audio controls preload="none" aria-label="Jessica preview" src="samples/emotions/Jessica/normal.mp3">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/emotions/Jessica/normal.mp3" download>Download MP3</a>
+      <p class="audio-status" role="status" hidden></p>
     </article>
     <article>
       <h2>Siren</h2><p>Added by this fork · Custom voice</p>
-      <audio controls preload="none" aria-label="Siren preview" src="samples/Siren.wav">Your browser does not support audio playback.</audio>
-      <a class="download" href="samples/Siren.wav" download>Download WAV</a>
+      <label for="emotion-Siren">Emotion</label>
+      <select id="emotion-Siren" data-voice="Siren" aria-label="Emotion for Siren"><option value="normal">Normal</option><option value="thinking">Thinking</option><option value="happy">Happy</option><option value="excited">Excited</option><option value="serious">Serious</option><option value="shout">Shout</option></select>
+      <audio controls preload="none" aria-label="Siren preview" src="samples/emotions/Siren/normal.mp3">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/emotions/Siren/normal.mp3" download>Download MP3</a>
+      <p class="audio-status" role="status" hidden></p>
     </article>
     <article>
       <h2>Sky</h2><p>Added by this fork · Custom voice</p>
-      <audio controls preload="none" aria-label="Sky preview" src="samples/Sky.wav">Your browser does not support audio playback.</audio>
-      <a class="download" href="samples/Sky.wav" download>Download WAV</a>
+      <label for="emotion-Sky">Emotion</label>
+      <select id="emotion-Sky" data-voice="Sky" aria-label="Emotion for Sky"><option value="normal">Normal</option><option value="thinking">Thinking</option><option value="happy">Happy</option><option value="excited">Excited</option><option value="serious">Serious</option><option value="shout">Shout</option></select>
+      <audio controls preload="none" aria-label="Sky preview" src="samples/emotions/Sky/normal.mp3">Your browser does not support audio playback.</audio>
+      <a class="download" href="samples/emotions/Sky/normal.mp3" download>Download MP3</a>
+      <p class="audio-status" role="status" hidden></p>
     </article>
   </main>
   <footer>
-    <p>Pre-recorded previews. To generate your own text, follow the <a href="https://github.com/jkmungara/caramel-2-custom-voice/blob/main/GUIDE.md">setup guide</a>.</p>
+    <p>30 pre-recorded MP3 previews · Five voices × six tones. Select an emotion, then press play. To generate your own text, follow the <a href="https://github.com/jkmungara/caramel-2-custom-voice/blob/main/GUIDE.md">setup guide</a>.</p>
     <p>Based on <a href="https://github.com/naklecha/caramel-2">Caramel-2</a> by <a href="https://cloudy.so">Cloudy</a>.</p>
   </footer>
   <script>
-    document.querySelectorAll('audio').forEach(player => {
+    const players = [...document.querySelectorAll('audio')];
+    players.forEach(player => {
       player.addEventListener('play', () => {
-        document.querySelectorAll('audio').forEach(other => {
-          if (other !== player) other.pause();
-        });
+        players.forEach(other => { if (other !== player) other.pause(); });
+      });
+      player.addEventListener('error', () => {
+        const status = player.closest('article').querySelector('.audio-status');
+        status.textContent = 'This preview could not load. Try another emotion or the download link.';
+        status.hidden = false;
+      });
+    });
+    document.querySelectorAll('select[data-voice]').forEach(select => {
+      select.addEventListener('change', () => {
+        const card = select.closest('article');
+        const player = card.querySelector('audio');
+        player.pause();
+        const source = `samples/emotions/${select.dataset.voice}/${select.value}.mp3`;
+        player.src = source;
+        player.setAttribute('aria-label', `${select.dataset.voice} ${select.value} preview`);
+        card.querySelector('.download').href = source;
+        card.querySelector('.audio-status').hidden = true;
+        player.load();
       });
     });
   </script>
