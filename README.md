@@ -12,11 +12,11 @@ The WAV files below are also available to download. The names also work with `--
 
 | Voice | Source | Sample |
 | --- | --- | --- |
+| `Hope` | Custom | [Hope.wav](samples/Hope.wav) |
+| `Jessica` | Custom | [Jessica.wav](samples/Jessica.wav) |
+| `Siren` | Custom | [Siren.wav](samples/Siren.wav) |
 | `caramel-2-female` | Original Caramel-2 | [caramel-2-female.wav](samples/caramel-2-female.wav) |
 | `Sky` | Custom | [Sky.wav](samples/Sky.wav) |
-| `Hope` | Custom | [Hope.wav](samples/Hope.wav) |
-| `b0tnt9` | Custom | [b0tnt9.wav](samples/b0tnt9.wav) |
-| `siren` | Custom | [siren.wav](samples/siren.wav) |
 
 To generate your own text after [setup](GUIDE.md#1-setup):
 

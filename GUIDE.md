@@ -58,7 +58,7 @@ Command line (saves a WAV in `generations/`):
 
 ```bash
 .venv/bin/python caramel.py "Hey, um... I'm Caramel. This is actually my voice."
-.venv/bin/python caramel.py --voice siren --tone happy -o hello.wav "I can't believe you remembered."
+.venv/bin/python caramel.py --voice Siren --tone happy -o hello.wav "I can't believe you remembered."
 afplay generations/hello.wav
 ```
 
@@ -90,7 +90,7 @@ path, seconds, took = engine.generate(
 )
 print(path, seconds, took)
 
-for chunk in engine.stream("Streaming starts playing in about 0.06 seconds.", voice="siren"):
+for chunk in engine.stream("Streaming starts playing in about 0.06 seconds.", voice="Siren"):
     ...  # 48 kHz mono float32 numpy chunks
 ```
 
@@ -110,9 +110,9 @@ from pathlib import Path
 from caramel import CaramelEngine, STYLES, OUT_DIR
 e = CaramelEngine()
 for s in STYLES:
-    e.generate('Honestly, you can make me say anything.', voice='siren', style=s, output=OUT_DIR / f'siren_{s}.wav')
+    e.generate('Honestly, you can make me say anything.', voice='Siren', style=s, output=OUT_DIR / f'Siren_{s}.wav')
 "
-for s in normal thinking happy excited serious shout; do echo $s; afplay generations/siren_$s.wav; done
+for s in normal thinking happy excited serious shout; do echo $s; afplay generations/Siren_$s.wav; done
 ```
 
 ## 4. Paragraphs
@@ -121,13 +121,13 @@ Long text causes more mistakes, so `tools/paragraph.py` splits a paragraph into 
 generates each one, and joins them with a 0.25 s gap:
 
 ```bash
-.venv/bin/python tools/paragraph.py "So, um... last weekend I finally took that trip up to the lake. The water was so still it looked like glass." --voice siren -o lake.mp3
+.venv/bin/python tools/paragraph.py "So, um... last weekend I finally took that trip up to the lake. The water was so still it looked like glass." --voice Siren -o lake.mp3
 ```
 
 Several voices and tones at once (one file per combination):
 
 ```bash
-.venv/bin/python tools/paragraph.py --file story.txt --voice caramel-2-female siren --style normal happy -o story.mp3
+.venv/bin/python tools/paragraph.py --file story.txt --voice caramel-2-female Siren --style normal happy -o story.mp3
 ```
 
 Options: `--seed`, `--schedule`, `--best-of`, `--gap`. Output is MP3 when the name ends in
